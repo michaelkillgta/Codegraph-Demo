@@ -1,76 +1,65 @@
-# 🤖 my-ai-app
+# Codegraph-Demo
 
-Welcome to **my-ai-app**! 
-
-This is a simple, beginner-friendly Python project created to help you understand **how different files in an application connect and work together**.
+**Codegraph-Demo** is a small Python project that shows how a few files call each other. It pretends to be an AI assistant so you can see the path a question takes, then visualize those imports with [CodeGraph](https://pypi.org/project/codegraph/).
 
 ---
 
-## 💡 What Is This Project?
+## What this project does
 
-When building software, developers divide code into multiple small files where each file has one specific job.
+The app does not call a real model, use an API key, or talk to the network. `main.py` starts with one fixed question, and the other modules answer it with plain Python:
 
-This project mimics how a simple AI assistant works:
-1. **You ask a question** (`main.py`).
-2. **The chatbot takes charge** (`chatbot.py`).
-3. **Helper tools clean up your text** (`utils.py`).
-4. **Relevant knowledge is fetched** (`rag.py`).
-5. **The conversation is saved for later** (`database.py`).
-
-> **Note for Beginners:** This project does **not** use real AI models, API keys, or internet connections. Everything is written with simple, standard Python so that the connections between files are 100% clear and easy to follow.
+1. **`main.py`** starts the app and sends the question `What is Artificial Intelligence?` to the chatbot.
+2. **`chatbot.py`** runs the steps: clean the text, fetch mock context, build a templated answer, and store the turn.
+3. **`utils.py`** strips extra spaces and lowercases the text. Both the chatbot and the retriever call it.
+4. **`rag.py`** stands in for retrieval-augmented generation. It prints the cleaned question and returns a mock knowledge string. It does not search a real index.
+5. **`database.py`** appends the original question and the generated answer to an in-memory list for the life of the process. Nothing is written to disk. `get_chat_history()` can read that list; `main.py` does not print it.
 
 ---
 
-## 🗺️ How the Files Connect (Visual Flow)
-
-Here is a map showing how data flows through the files:
+## How the files connect
 
 ```text
-       [ main.py ]             <-- 1. Starts the app & asks a question
+       [ main.py ]             <-- 1. Starts the app and sends a fixed question
             ↓
-      [ chatbot.py ]           <-- 2. Manages the whole process
+      [ chatbot.py ]           <-- 2. Coordinates cleaning, retrieval, the answer, and storage
       /     |      \
      /      |       \
     ↓       ↓        ↓
- [ rag.py ] |   [ database.py ] <-- 5. Saves the question & answer
+ [ rag.py ] |   [ database.py ] <-- 5. Appends the question and answer in memory
     │       │
     ▼       ▼
-   [ utils.py ]                 <-- 3 & 4. Cleans text for RAG and Chatbot
+   [ utils.py ]                 <-- 3 & 4. Cleans text for the chatbot and for RAG
 ```
 
----
-
-## 📁 What Does Each File Do?
-
-Here is what each file is responsible for, explained in plain language:
-
-| File | Nickname | What It Does |
+| File | Role | What it does |
 | :--- | :--- | :--- |
-| **`main.py`** | 🟢 **The Start Button** | The entry point. Runs the application and sends a question to the chatbot. |
-| **`chatbot.py`** | 🧠 **The Manager** | Coordinates the entire process. It calls the text cleaner, fetches context, creates an answer, and saves the chat. |
-| **`rag.py`** | 📚 **The Researcher** | Simulates RAG (Retrieval-Augmented Generation). It finds mock knowledge to help answer your question. |
-| **`database.py`** | 💾 **The Notebook** | Stores questions and answers in memory so you can look at the chat history anytime. |
-| **`utils.py`** | 🔧 **The Helper Tool** | A shared helper that cleans up text (removes extra spaces and converts text to lowercase). |
+| **`main.py`** | Entry point | Calls `chatbot.ask_question` with `What is Artificial Intelligence?` and prints the response. |
+| **`chatbot.py`** | Coordinator | Cleans the question, asks `rag.py` for context, builds `Generated answer for '...' based on: [...]`, and saves the turn. |
+| **`rag.py`** | Mock retriever | Cleans the question again, logs it, and returns `Retrieved knowledge context relevant to '...'`. |
+| **`database.py`** | In-memory log | Keeps `chat_history` as a list of `{question, answer}` dicts via `save_chat` and `get_chat_history`. |
+| **`utils.py`** | Text helper | `clean_text` strips whitespace and converts the string to lowercase. |
 
 ---
 
-## 🚀 How to Run the Project Normally
+## Clone and run
 
-You only need standard Python installed. No extra packages are needed to run the code!
+You only need Python 3. No extra packages are required to run the demo.
 
-### Step 1: Open your terminal
-Navigate into the project folder:
-```powershell
-cd my-ai-app
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/michaelkillgta/Codegraph-Demo.git
+cd Codegraph-Demo
 ```
 
-### Step 2: Run the program
-Execute `main.py` using Python:
-```powershell
+### 2. Run the program
+
+```bash
 python main.py
 ```
 
-### Expected Output:
+### Expected output
+
 ```text
 [Main] Starting process with query: 'What is Artificial Intelligence?'
 
@@ -83,49 +72,40 @@ Generated answer for 'what is artificial intelligence?' based on: [Retrieved kno
 
 ---
 
-## 📦 How to Install CodeGraph
+## Install CodeGraph
 
-To convert this codebase into an interactive visual graph, you can install the **`codegraph`** tool via `pip`:
+CodeGraph reads the Python files statically (it parses them; it does not execute them) and can turn this repo into an interactive graph:
 
 ```bash
 pip install codegraph
 ```
 
-> **Why CodeGraph?** It analyzes your Python files statically using syntax parsing without executing any code.
-
 ---
 
-## 📊 How to Generate & View the HTML Visualization
+## Generate and view the HTML graph
 
-CodeGraph generates an interactive **`codegraph.html`** file that you can view in any web browser.
-
-### Step 1: Generate the Graph
-Make sure you are in the `my-ai-app` directory in your terminal, then run:
+From the `Codegraph-Demo` directory:
 
 ```bash
 codegraph .
 ```
 
-> **Note for Windows users:** If `codegraph` is not found directly on your command line, run it through Python:
-> ```bash
-> python -c "from codegraph.main import cli; cli()" .
-> ```
+On Windows, if `codegraph` is not on your `PATH`:
 
-### Step 2: Open `codegraph.html` in Your Browser
-- Running the command will automatically generate `codegraph.html` and open it in your default browser.
-- If it does not pop up automatically, you can manually open it:
-  - **Windows:** `start codegraph.html` (or double-click the file in File Explorer)
-  - **Mac:** `open codegraph.html`
-  - **Linux:** `xdg-open codegraph.html`
+```bash
+python -c "from codegraph.main import cli; cli()" .
+```
 
-### Step 3: Interacting with the HTML Diagram
-Once the visualizer opens in your browser:
-- **Zoom & Pan:** Use your mouse wheel to zoom in/out, and click + drag the background to pan around.
-- **Move Boxes (Nodes):** Click and drag any node to reposition it.
-- **Highlight Connections:** Click on any node (e.g. `chatbot.py`) to highlight all connected files and dim the rest.
-- **Inspect Relationships:**
-  - `main.py` points directly to `chatbot.py`.
-  - `chatbot.py` connects out to `rag.py`, `database.py`, and `utils.py`.
-  - `rag.py` connects to `utils.py`.
-  - Notice `utils.py` receives connections from both `chatbot.py` and `rag.py`.
-- **Search:** Press `Ctrl + F` to search for specific files, functions, or modules.
+That writes `codegraph.html` and opens it in your default browser. If it does not open:
+
+- **Windows:** `start codegraph.html`
+- **Mac:** `open codegraph.html`
+- **Linux:** `xdg-open codegraph.html`
+
+In the diagram:
+
+- Zoom with the mouse wheel, and click and drag the background to pan.
+- Drag a node to move it.
+- Click a node (for example `chatbot.py`) to highlight the files it connects to.
+- The import edges match the code: `main.py` → `chatbot.py`; `chatbot.py` → `rag.py`, `database.py`, and `utils.py`; `rag.py` → `utils.py`.
+- Press `Ctrl + F` to search for a file, function, or module.
